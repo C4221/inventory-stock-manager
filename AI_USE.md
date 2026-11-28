@@ -6,7 +6,8 @@ One or two questions each. Everything else we wrote, ran and tested ourselves.
 
 **Tool used:** Claude, in the desktop app.
 
-**What I asked:** why `float("nan")` is not equal to itself.
+**What I asked:** why `float("nan")` is not equal to itself, and later whether `Product.sell` was safe
+when an order had several lines.
 
 **What came back:** a one-line explanation both times, and one tip - add repeated lines up before
 checking stock instead of checking them one at a time.
@@ -31,5 +32,6 @@ flowchart for `add_product`.
 
 - Python documentation, read in the browser: [json](https://docs.python.org/3/library/json.html),
   [unittest](https://docs.python.org/3/library/unittest.html),
-  [float](https://docs.python.org/3/library/functions.html#float) 
+  [float](https://docs.python.org/3/library/functions.html#float) - screenshot below
+
 ![the float page in the docs](docs/float.png)
