@@ -9,7 +9,7 @@ Each person adds a test class for the code they own.
 import unittest
 from unittest.mock import patch
 
-from inventory import Product, Inventory, read_int, read_float
+from inventory import Product, Inventory, read_int, read_float, handle_sell
 
 
 # Owner: Karim Abou Issa
@@ -47,6 +47,73 @@ class TestProduct(unittest.TestCase):
     def test_from_dict_rejects_missing_field(self):
         with self.assertRaises(KeyError):
             Product.from_dict({"id": "P004", "name": "Notebook"})
+
+    # --- sell() ---
+
+    def test_sell_valid(self):
+        value = self.cable.sell(5)
+        self.assertAlmostEqual(value, 22.5)
+        self.assertEqual(self.cable.quantity, 35)
+
+    def test_sell_exactly_all_stock(self):
+        value = self.cable.sell(40)
+        self.assertAlmostEqual(value, 180.0)
+        self.assertEqual(self.cable.quantity, 0)
+
+    def test_sell_one_more_than_stock(self):
+        with self.assertRaises(ValueError):
+            self.cable.sell(41)
+        self.assertEqual(self.cable.quantity, 40)   # unchanged
+
+    def test_sell_zero(self):
+        with self.assertRaises(ValueError):
+            self.cable.sell(0)
+        self.assertEqual(self.cable.quantity, 40)
+
+    def test_sell_negative(self):
+        with self.assertRaises(ValueError):
+            self.cable.sell(-3)
+        self.assertEqual(self.cable.quantity, 40)
+
+    def test_sell_out_of_stock_product(self):
+        pens = Product("P005", "Blue Pens", "Stationery", 3.4, 0)
+        with self.assertRaises(ValueError):
+            pens.sell(1)
+
+
+# Owner: Karim Abou Issa
+class TestSellMenu(unittest.TestCase):
+    """Runs the real menu action with typed answers replaced by a list."""
+
+    def setUp(self):
+        self.inventory = Inventory()
+        # add directly so this test does not depend on add_product
+        self.inventory.products["P010"] = Product("P010", "Office Chair", "Furniture", 89.0, 2)
+
+    def run_sell(self, answers):
+        with patch("builtins.input", side_effect=answers), \
+             patch("builtins.print") as fake_print:
+            handle_sell(self.inventory)
+        return " ".join(str(call.args) for call in fake_print.call_args_list)
+
+    def test_menu_sell_valid(self):
+        output = self.run_sell(["P010", "2"])
+        self.assertIn("$178.00", output)
+        self.assertEqual(self.inventory.products["P010"].quantity, 0)
+
+    def test_menu_sell_unknown_id(self):
+        output = self.run_sell(["P999"])
+        self.assertIn("No product", output)
+
+    def test_menu_sell_text_quantity(self):
+        output = self.run_sell(["P010", "two"])
+        self.assertIn("whole number", output)
+        self.assertEqual(self.inventory.products["P010"].quantity, 2)
+
+    def test_menu_sell_too_many(self):
+        output = self.run_sell(["P010", "3"])
+        self.assertIn("only 2 in stock", output)
+        self.assertEqual(self.inventory.products["P010"].quantity, 2)
 
 
 # Owner: Karim Abou Issa
