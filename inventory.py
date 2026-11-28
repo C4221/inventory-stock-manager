@@ -13,7 +13,6 @@ import json
 import os
 
 DATA_FILE = "sample_data.json"
-LOW_STOCK_LIMIT = 5
 
 
 # ---------------------------------------------------------------------------
@@ -22,12 +21,23 @@ LOW_STOCK_LIMIT = 5
 
 # Owner: Karim Abou Issa
 class Product:
-    def __init__(self, pid, name, category, price, quantity):
+    def __init__(self, pid, name, category, price, quantity, min_stock=0):
         self.id = pid
         self.name = name
         self.category = category
         self.price = price
         self.quantity = quantity
+        self.min_stock = min_stock
+
+    # Owner: Mohamad Khanafer  (issue #19)
+    def is_low(self):
+        """True when the quantity has fallen below this product's own minimum."""
+        return self.quantity < self.min_stock
+
+    # Owner: Mohamad Khanafer  (issue #19)
+    def units_needed(self):
+        """Units missing to reach the minimum level; 0 when it is not low."""
+        return max(0, self.min_stock - self.quantity)
 
     # Owner: Karim Abou Issa  (issue #2)
     def sell(self, qty):
@@ -57,6 +67,7 @@ class Product:
             "category": self.category,
             "price": self.price,
             "quantity": self.quantity,
+            "min_stock": self.min_stock,
         }
 
     # Shared (written by Karim, used by load_data)
@@ -72,13 +83,14 @@ class Product:
         category = str(data["category"]).strip()
         price = float(data["price"])
         quantity = int(data["quantity"])
+        min_stock = int(data.get("min_stock", 0))
 
         if pid == "" or name == "":
             raise ValueError("a product is missing its ID or name")
-        if price < 0 or quantity < 0:
-            raise ValueError("product " + pid + " has a negative price or quantity")
+        if price < 0 or quantity < 0 or min_stock < 0:
+            raise ValueError("product " + pid + " has a negative price, quantity or minimum")
 
-        return cls(pid, name, category, price, quantity)
+        return cls(pid, name, category, price, quantity, min_stock)
 
 
 # ---------------------------------------------------------------------------
@@ -118,6 +130,25 @@ class Inventory:
         """Remove the product with this ID. Return it, or None if not found."""
         return self.products.pop(pid.strip(), None)
 
+    # Owner: Mohamad Khanafer  (issue #20)
+    def edit_product(self, pid, name=None, category=None, price=None, quantity=None,
+                     min_stock=None):
+        """Change only the fields that are given. Return False for an unknown ID."""
+        product = self.find_by_id(pid)
+        if product is None:
+            return False
+        if name is not None:
+            product.name = name
+        if category is not None:
+            product.category = category
+        if price is not None:
+            product.price = price
+        if quantity is not None:
+            product.quantity = quantity
+        if min_stock is not None:
+            product.min_stock = min_stock
+        return True
+
     # Owner: Mohamad Khanafer  (issue #4)
     def total_value(self):
         """Return the stock value of all products added together."""
@@ -131,11 +162,12 @@ class Inventory:
             totals[product.category] = totals.get(product.category, 0) + product.stock_value()
         return totals
 
-    # Owner: Mohamad Khanafer  (issue #4)
-    def low_stock(self, limit):
-        """Return a list of products with quantity <= limit."""
-        return sorted((product for product in self.products.values()
-                       if product.quantity <= limit), key=lambda product: product.id)
+    # Owner: Mohamad Khanafer  (issue #19)
+    def restock_list(self):
+        """Every product below its own minimum, as [(product, units_needed)]."""
+        low = [product for product in self.products.values() if product.is_low()]
+        return [(product, product.units_needed())
+                for product in sorted(low, key=lambda product: product.id)]
 
 
 # ---------------------------------------------------------------------------
@@ -262,8 +294,64 @@ def handle_add(inventory):
         print("Quantity must be a whole number of 0 or more.")
         return
 
-    inventory.add_product(Product(pid, name, category, price, quantity))
+    min_stock = read_int("Minimum stock level (0 for none): ")
+    if min_stock is None or min_stock < 0:
+        print("The minimum level must be a whole number of 0 or more.")
+        return
+
+    inventory.add_product(Product(pid, name, category, price, quantity, min_stock))
     print(f"Added {name} ({pid}).")
+
+
+# Owner: Mohamad Khanafer  (issue #20)
+def read_float_or_keep(prompt, current):
+    """An empty answer keeps the current value. Return None if the answer is bad."""
+    text = read_text(prompt)
+    if text == "":
+        return current
+    try:
+        value = float(text)
+    except ValueError:
+        return None
+    return value if value >= 0 else None
+
+
+# Owner: Mohamad Khanafer  (issue #20)
+def read_int_or_keep(prompt, current):
+    """An empty answer keeps the current value. Return None if the answer is bad."""
+    text = read_text(prompt)
+    if text == "":
+        return current
+    try:
+        value = int(text)
+    except ValueError:
+        return None
+    return value if value >= 0 else None
+
+
+# Owner: Mohamad Khanafer  (issue #20)
+def handle_edit(inventory):
+    pid = read_text("Product ID: ")
+    product = inventory.find_by_id(pid)
+    if product is None:
+        print(f"No product with ID '{pid}'.")
+        return
+
+    print_products([product])
+    print("Press Enter on its own to keep the value in brackets.")
+
+    name = read_text(f"Name [{product.name}]: ") or product.name
+    category = read_text(f"Category [{product.category}]: ") or product.category
+    price = read_float_or_keep(f"Price [{product.price}]: ", product.price)
+    quantity = read_int_or_keep(f"Quantity [{product.quantity}]: ", product.quantity)
+    min_stock = read_int_or_keep(f"Minimum stock [{product.min_stock}]: ", product.min_stock)
+
+    if price is None or quantity is None or min_stock is None:
+        print("Numbers must be valid and 0 or more. Nothing was changed.")
+        return
+
+    inventory.edit_product(pid, name, category, price, quantity, min_stock)
+    print(f"Updated {name} ({pid}).")
 
 
 # Owner: Karim Abou Issa  (issue #2)
@@ -318,10 +406,10 @@ def handle_report(inventory):
         for category, value in sorted(inventory.value_by_category().items()):
             print(f"  {category:<14} ${value:.2f}")
 
-    low = inventory.low_stock(LOW_STOCK_LIMIT)
-    print(f"\nLow stock (quantity <= {LOW_STOCK_LIMIT}): {len(low)}")
-    for product in low:
-        print("  " + product_line(product))
+    restock = inventory.restock_list()
+    print(f"\nBelow the minimum level: {len(restock)}")
+    for product, needed in restock:
+        print(f"  {product_line(product)}  -> need {needed} more")
 
 
 # Owner: Karim Abou Issa  (issue #5)
@@ -352,12 +440,13 @@ def handle_load(inventory):
 MENU = """
 ==== INVENTORY MANAGER ====
 1. Add product
-2. Sell stock
-3. Find product
-4. Summary report
-5. Save
-6. Load
-7. Exit"""
+2. Edit product
+3. Sell stock
+4. Find product
+5. Summary report
+6. Save
+7. Load
+8. Exit"""
 
 
 # Owner: Karim Abou Issa
@@ -367,25 +456,27 @@ def main():
     while True:
         print(MENU)
         try:
-            choice = input("Choose 1-7: ").strip()
+            choice = input("Choose 1-8: ").strip()
 
             if choice == "1":
                 handle_add(inventory)
             elif choice == "2":
-                handle_sell(inventory)
+                handle_edit(inventory)
             elif choice == "3":
-                handle_find(inventory)
+                handle_sell(inventory)
             elif choice == "4":
-                handle_report(inventory)
+                handle_find(inventory)
             elif choice == "5":
-                handle_save(inventory)
+                handle_report(inventory)
             elif choice == "6":
-                inventory = handle_load(inventory)
+                handle_save(inventory)
             elif choice == "7":
+                inventory = handle_load(inventory)
+            elif choice == "8":
                 print("Goodbye.")
                 break
             else:
-                print("Invalid choice. Please enter a number from 1 to 7.")
+                print("Invalid choice. Please enter a number from 1 to 8.")
 
         except (EOFError, KeyboardInterrupt):
             # Ctrl+C / Ctrl+Z or the end of a piped input file
