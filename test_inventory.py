@@ -87,5 +87,19 @@ class TestInventoryBasics(unittest.TestCase):
         self.assertIsNone(Inventory().find_by_id("P999"))
 
 
+# Owner: Mohamad Khanafer  (issues #1 and #3)
+class TestAddAndFind(unittest.TestCase):
+    """Tests for add_product, remove_product and find_by_name go here."""
+
+
+# ---------------------------------------------------------------------------
+
+
+# Owner: Ali Dirani  (issues #4 and #5)
+class TestReportAndFiles(unittest.TestCase):
+    """Tests for total_value, value_by_category, low_stock,
+    save_data and load_data go here."""
+
+
 if __name__ == "__main__":
     unittest.main()
