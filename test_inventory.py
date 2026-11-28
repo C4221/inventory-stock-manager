@@ -16,7 +16,7 @@ from inventory import (
     Product, Inventory,
     read_int, read_float,
     handle_sell, handle_report, handle_save, handle_load,
-    save_data, load_data, handle_add, handle_find,
+    save_data, load_data, handle_add, handle_find, handle_edit,
 )
 
 
@@ -212,9 +212,9 @@ class TestReport(unittest.TestCase):
 
     def setUp(self):
         self.inventory = Inventory()
-        self.inventory.add_product(Product("P001", "USB-C Cable", "Electronics", 4.5, 40))
-        self.inventory.add_product(Product("P004", "A4 Notebook", "Stationery", 2.25, 60))
-        self.inventory.add_product(Product("P010", "Office Chair", "Furniture", 89.0, 2))
+        self.inventory.add_product(Product("P001", "USB-C Cable", "Electronics", 4.5, 40, 10))
+        self.inventory.add_product(Product("P004", "A4 Notebook", "Stationery", 2.25, 60, 20))
+        self.inventory.add_product(Product("P010", "Office Chair", "Furniture", 89.0, 2, 5))
 
     def test_total_value(self):
         self.assertAlmostEqual(self.inventory.total_value(), 493.0)
@@ -226,12 +226,58 @@ class TestReport(unittest.TestCase):
         self.assertEqual(self.inventory.value_by_category(),
                          {"Electronics": 180.0, "Stationery": 135.0, "Furniture": 178.0})
 
-    def test_low_stock_uses_the_limit(self):
-        self.assertEqual([p.id for p in self.inventory.low_stock(5)], ["P010"])
-        self.assertEqual([p.id for p in self.inventory.low_stock(40)], ["P001", "P010"])
+    def test_restock_list_only_has_products_below_their_own_minimum(self):
+        restock = self.inventory.restock_list()
+        self.assertEqual([product.id for product, _ in restock], ["P010"])
+        self.assertEqual(restock[0][1], 3)
 
-    def test_low_stock_of_empty_inventory(self):
-        self.assertEqual(Inventory().low_stock(5), [])
+    def test_restock_list_of_empty_inventory(self):
+        self.assertEqual(Inventory().restock_list(), [])
+
+
+# Owner: Mohamad Khanafer  (issue #19)
+class TestMinimumStock(unittest.TestCase):
+
+    def setUp(self):
+        self.product = Product("P010", "Office Chair", "Furniture", 89.0, 2, 5)
+
+    def test_is_low_only_below_the_minimum(self):
+        self.assertTrue(self.product.is_low())
+        self.product.quantity = 5
+        self.assertFalse(self.product.is_low())
+
+    def test_units_needed(self):
+        self.assertEqual(self.product.units_needed(), 3)
+        self.product.quantity = 9
+        self.assertEqual(self.product.units_needed(), 0)
+
+    def test_minimum_survives_a_save_and_load(self):
+        copy = Product.from_dict(self.product.to_dict())
+        self.assertEqual(copy.min_stock, 5)
+
+    def test_from_dict_defaults_the_minimum_to_zero(self):
+        data = {"id": "P001", "name": "Cable", "category": "Electronics",
+                "price": 1.0, "quantity": 2}
+        self.assertEqual(Product.from_dict(data).min_stock, 0)
+
+
+# Owner: Mohamad Khanafer  (issue #20)
+class TestEditProduct(unittest.TestCase):
+
+    def setUp(self):
+        self.inventory = Inventory()
+        self.inventory.add_product(Product("P001", "USB-C Cable", "Electronics", 4.5, 40, 10))
+
+    def test_edit_changes_only_the_given_fields(self):
+        self.assertTrue(self.inventory.edit_product("P001", price=5.0, min_stock=25))
+        product = self.inventory.find_by_id("P001")
+        self.assertEqual(product.price, 5.0)
+        self.assertEqual(product.min_stock, 25)
+        self.assertEqual(product.name, "USB-C Cable")
+        self.assertEqual(product.quantity, 40)
+
+    def test_edit_unknown_id(self):
+        self.assertFalse(self.inventory.edit_product("P999", price=1.0))
 
 
 # Owner: Mohamad Khanafer  (issue #4)
@@ -346,9 +392,16 @@ class TestAddFindMenu(unittest.TestCase):
         return " ".join(str(call.args) for call in fake_print.call_args_list)
 
     def test_add_menu_adds_the_product(self):
-        output = self.run_action(handle_add, ["P002", "Mouse", "Electronics", "12.99", "5"])
+        output = self.run_action(handle_add, ["P002", "Mouse", "Electronics", "12.99", "5", "10"])
         self.assertIn("Added Mouse (P002)", output)
         self.assertIsNotNone(self.inventory.find_by_id("P002"))
+        self.assertEqual(self.inventory.find_by_id("P002").min_stock, 10)
+
+    def test_edit_menu_keeps_blank_answers(self):
+        output = self.run_action(handle_edit, ["P001", "", "", "6.00", "", ""])
+        self.assertIn("Updated", output)
+        self.assertEqual(self.inventory.find_by_id("P001").price, 6.0)
+        self.assertEqual(self.inventory.find_by_id("P001").name, "USB-C Cable")
 
     def test_add_menu_rejects_a_duplicate_id(self):
         output = self.run_action(handle_add, ["P001"])
