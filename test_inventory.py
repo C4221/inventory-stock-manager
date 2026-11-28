@@ -156,16 +156,60 @@ class TestInventoryBasics(unittest.TestCase):
 
 # Owner: Mohamad Khanafer  (issues #1 and #3)
 class TestAddAndFind(unittest.TestCase):
-    """Tests for add_product, remove_product and find_by_name go here."""
+    """Tests for add_product, remove_product and find_by_name."""
+
+    def setUp(self):
+        self.inventory = Inventory()
+        self.cable = Product("P001", "USB-C Cable", "Electronics", 4.5, 40)
+
+    def test_add_product(self):
+        self.assertTrue(self.inventory.add_product(self.cable))
+        self.assertIs(self.inventory.find_by_id("P001"), self.cable)
+
+    def test_add_product_duplicate_id_keeps_the_old_one(self):
+        self.inventory.add_product(self.cable)
+        other = Product("P001", "Other Cable", "Kitchen", 1.0, 1)
+        self.assertFalse(self.inventory.add_product(other))
+        self.assertEqual(self.inventory.find_by_id("P001").name, "USB-C Cable")
+
+    def test_remove_product(self):
+        self.inventory.add_product(self.cable)
+        self.assertIs(self.inventory.remove_product("P001"), self.cable)
+        self.assertIsNone(self.inventory.remove_product("P001"))
+
+    def test_find_by_name_ignores_case(self):
+        self.inventory.add_product(self.cable)
+        self.inventory.add_product(Product("P002", "Wireless Mouse", "Electronics", 12.99, 15))
+        self.assertEqual([p.id for p in self.inventory.find_by_name("cable")], ["P001"])
+        self.assertEqual([p.id for p in self.inventory.find_by_name("MOUSE")], ["P002"])
+
+    def test_find_by_name_matches_part_of_a_word(self):
+        self.inventory.add_product(self.cable)
+        self.assertEqual([p.id for p in self.inventory.find_by_name("able")], ["P001"])
+
+    def test_find_by_name_no_match(self):
+        self.inventory.add_product(self.cable)
+        self.assertEqual(self.inventory.find_by_name("laptop"), [])
+
+    def test_find_by_name_blank_text(self):
+        self.inventory.add_product(self.cable)
+        self.assertEqual(self.inventory.find_by_name("   "), [])
 
 
 # ---------------------------------------------------------------------------
 
 
-# Owner: Ali Dirani  (issues #4 and #5)
-class TestReportAndFiles(unittest.TestCase):
-    """Tests for total_value, value_by_category, low_stock,
-    save_data and load_data go here."""
+# Owner: Mohamad Khanafer  (issue #4)
+class TestReport(unittest.TestCase):
+    """Tests for total_value, value_by_category and low_stock go here."""
+
+
+# ---------------------------------------------------------------------------
+
+
+# Owner: Karim Abou Issa  (issue #5)
+class TestSaveAndLoad(unittest.TestCase):
+    """Tests for save_data, load_data, handle_save and handle_load go here."""
 
 
 if __name__ == "__main__":
