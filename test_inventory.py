@@ -16,7 +16,7 @@ from inventory import (
     Product, Inventory,
     read_int, read_float,
     handle_sell, handle_report, handle_save, handle_load,
-    save_data, load_data,
+    save_data, load_data, handle_add, handle_find,
 )
 
 
@@ -329,6 +329,52 @@ class TestSaveAndLoad(unittest.TestCase):
         with patch("inventory.DATA_FILE", self.path), patch("builtins.print") as fake:
             handle_save(Inventory())
         self.assertIn("nothing to save", " ".join(str(c.args) for c in fake.call_args_list))
+
+
+# Owner: Mohamad Khanafer  (issues #1 and #3)
+class TestAddFindMenu(unittest.TestCase):
+    """Runs the real menu actions with typed answers replaced by a list."""
+
+    def setUp(self):
+        self.inventory = Inventory()
+        self.inventory.add_product(Product("P001", "USB-C Cable", "Electronics", 4.5, 40))
+
+    def run_action(self, action, answers):
+        with patch("builtins.input", side_effect=answers), \
+             patch("builtins.print") as fake_print:
+            action(self.inventory)
+        return " ".join(str(call.args) for call in fake_print.call_args_list)
+
+    def test_add_menu_adds_the_product(self):
+        output = self.run_action(handle_add, ["P002", "Mouse", "Electronics", "12.99", "5"])
+        self.assertIn("Added Mouse (P002)", output)
+        self.assertIsNotNone(self.inventory.find_by_id("P002"))
+
+    def test_add_menu_rejects_a_duplicate_id(self):
+        output = self.run_action(handle_add, ["P001"])
+        self.assertIn("already used", output)
+
+    def test_add_menu_rejects_a_bad_price(self):
+        output = self.run_action(handle_add, ["P003", "Tape", "Stationery", "abc"])
+        self.assertIn("Price must be", output)
+        self.assertIsNone(self.inventory.find_by_id("P003"))
+
+    def test_add_menu_rejects_a_bad_quantity(self):
+        output = self.run_action(handle_add, ["P004", "Tape", "Stationery", "2.5", "-1"])
+        self.assertIn("Quantity must be", output)
+        self.assertIsNone(self.inventory.find_by_id("P004"))
+
+    def test_find_menu_shows_an_exact_id(self):
+        output = self.run_action(handle_find, ["P001"])
+        self.assertIn("USB-C Cable", output)
+
+    def test_find_menu_matches_part_of_a_name_ignoring_case(self):
+        output = self.run_action(handle_find, ["cable"])
+        self.assertIn("USB-C Cable", output)
+
+    def test_find_menu_no_match(self):
+        output = self.run_action(handle_find, ["laptop"])
+        self.assertIn("No product matches", output)
 
 
 if __name__ == "__main__":
