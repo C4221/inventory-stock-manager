@@ -1,0 +1,12 @@
+[
+  {"id": "P001", "name": "USB-C Cable", "category": "Electronics", "price": 4.5, "quantity": 40},
+  {"id": "P002", "name": "Wireless Mouse", "category": "Electronics", "price": 12.99, "quantity": 15},
+  {"id": "P003", "name": "HDMI Adapter", "category": "Electronics", "price": 8.75, "quantity": 3},
+  {"id": "P004", "name": "A4 Notebook", "category": "Stationery", "price": 2.25, "quantity": 60},
+  {"id": "P005", "name": "Blue Pens (pack of 10)", "category": "Stationery", "price": 3.4, "quantity": 0},
+  {"id": "P006", "name": "Stapler", "category": "Stationery", "price": 6.0, "quantity": 5},
+  {"id": "P007", "name": "Water Bottle 1L", "category": "Kitchen", "price": 7.5, "quantity": 22},
+  {"id": "P008", "name": "Coffee Mug", "category": "Kitchen", "price": 5.25, "quantity": 9},
+  {"id": "P009", "name": "Desk Lamp", "category": "Furniture", "price": 24.0, "quantity": 4},
+  {"id": "P010", "name": "Office Chair", "category": "Furniture", "price": 89.0, "quantity": 2}
+]
