@@ -7,10 +7,17 @@ Each person adds a test class for the code they own.
 """
 
 import json
+import os
+import tempfile
 import unittest
 from unittest.mock import patch
 
-from inventory import Product, Inventory, read_int, read_float, handle_sell, handle_report
+from inventory import (
+    Product, Inventory,
+    read_int, read_float,
+    handle_sell, handle_report, handle_save, handle_load,
+    save_data, load_data,
+)
 
 
 # Owner: Karim Abou Issa
@@ -256,7 +263,72 @@ class TestReportMenu(unittest.TestCase):
 
 # Owner: Karim Abou Issa  (issue #5)
 class TestSaveAndLoad(unittest.TestCase):
-    """Tests for save_data, load_data, handle_save and handle_load go here."""
+    """Each test writes into its own temporary file."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = os.path.join(self.tmp.name, "data.json")
+        self.inventory = Inventory()
+        self.inventory.add_product(Product("P001", "USB-C Cable", "Electronics", 4.5, 40))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write_file(self, text):
+        with open(self.path, "w", encoding="utf-8") as handle:
+            handle.write(text)
+
+    def test_save_returns_the_count_and_writes_the_file(self):
+        self.assertEqual(save_data(self.inventory, self.path), 1)
+        self.assertTrue(os.path.exists(self.path))
+
+    def test_save_then_load_round_trip(self):
+        save_data(self.inventory, self.path)
+        loaded, error = load_data(self.path)
+        self.assertIsNone(error)
+        self.assertEqual(loaded.find_by_id("P001").name, "USB-C Cable")
+        self.assertEqual(loaded.find_by_id("P001").quantity, 40)
+
+    def test_load_missing_file(self):
+        loaded, error = load_data(self.path)
+        self.assertIsNone(loaded)
+        self.assertIn("not found", error)
+
+    def test_load_broken_json(self):
+        self.write_file("{not json")
+        loaded, error = load_data(self.path)
+        self.assertIsNone(loaded)
+        self.assertIn("valid JSON", error)
+
+    def test_load_rejects_something_that_is_not_a_list(self):
+        self.write_file('{"not": "a list"}')
+        loaded, error = load_data(self.path)
+        self.assertIsNone(loaded)
+        self.assertIn("list of products", error)
+
+    def test_load_rejects_a_duplicate_id(self):
+        record = {"id": "P001", "name": "Cable", "category": "Electronics",
+                  "price": 4.5, "quantity": 1}
+        self.write_file(json.dumps([record, record]))
+        loaded, error = load_data(self.path)
+        self.assertIsNone(loaded)
+        self.assertIn("duplicate", error)
+
+    def test_handle_load_keeps_the_records_when_the_file_is_missing(self):
+        with patch("inventory.DATA_FILE", self.path), patch("builtins.print") as fake:
+            result = handle_load(self.inventory)
+        self.assertIs(result, self.inventory)
+        self.assertIn("Could not load", " ".join(str(c.args) for c in fake.call_args_list))
+
+    def test_handle_save_writes_the_data_file(self):
+        with patch("inventory.DATA_FILE", self.path), patch("builtins.print"):
+            handle_save(self.inventory)
+        self.assertTrue(os.path.exists(self.path))
+
+    def test_handle_save_with_nothing_to_save(self):
+        with patch("inventory.DATA_FILE", self.path), patch("builtins.print") as fake:
+            handle_save(Inventory())
+        self.assertIn("nothing to save", " ".join(str(c.args) for c in fake.call_args_list))
 
 
 if __name__ == "__main__":
