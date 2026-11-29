@@ -23,7 +23,8 @@ Automatic tests: `python -m unittest -v`.
 | 12 | Summary report (no records, then with data) | Mohamad | 5 on a fresh start; then 7, 3 `P001` `5`, blank, 5 | 0 products and $0.00 when empty. With data: total, below-minimum list with units needed, top seller P001. | Top sellers (5 sold): P001 | Pass |
 
 Notes:
-- Test 2 is the exact boundary: selling the whole remaining stock is accepted,
-  while test 3 sells one more than there is and the whole order is rejected.
-- Test 12 checks the empty case first, so the report never divides by nothing.
-- Test 6: rename the file back to `sample_data.json` afterwards.
+- Tests 2 and 3 are the boundary pair: selling the last of the stock is fine,
+  selling one more than there is rejects the whole order.
+- Test 6 moves `sample_data.json`, so put the name back afterwards.
+- Test 12 runs the report before anything is in memory, to check it does not
+  divide by nothing.

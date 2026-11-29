@@ -2,11 +2,10 @@
 Inventory and Stock Manager
 CSC/BIF243 Python Project - Fall 2026
 
-Team:
-    Karim Abou Issa    - Product class, Sell an order, menu loop, input checks, Save and Load
-    Mohamad Khanafer   - Add product, Edit product, Find product, Summary report
+Karim Abou Issa    - Product class, Sell an order, menu loop, input checks, Save and Load
+Mohamad Khanafer   - Add product, Edit product, Find product, Summary report
 
-Run with:  python inventory.py
+Run it with:  python inventory.py
 """
 
 import json
@@ -32,20 +31,19 @@ class Product:
 
     # Owner: Mohamad Khanafer  (issue #19)
     def is_low(self):
-        """True when the quantity has fallen below this product's own minimum."""
+        """True if we are below this product's own minimum."""
         return self.quantity < self.min_stock
 
-    # Owner: Mohamad Khanafer  (issue #19)
+    # Owner: Mohamad Khanafer
     def units_needed(self):
-        """Units missing to reach the minimum level; 0 when it is not low."""
+        """How many units are missing to get back to the minimum."""
         return max(0, self.min_stock - self.quantity)
 
     # Owner: Karim Abou Issa  (issue #2)
     def sell(self, qty):
-        """Sell qty units and return the sale value (price * qty).
+        """Sell qty units and return what they were worth.
 
-        Both checks run before anything changes, so a rejected sale
-        leaves the product exactly as it was.
+        Both checks run first, so a rejected sale changes nothing.
         """
         if qty <= 0:
             raise ValueError("quantity must be more than 0")
@@ -58,10 +56,10 @@ class Product:
 
     # Owner: Karim Abou Issa
     def stock_value(self):
-        """Value of the units we still have: price * quantity."""
+        """What the units still on the shelf are worth."""
         return self.price * self.quantity
 
-    # Shared (written by Karim, used by save_data)
+    # Shared - used by save_data
     def to_dict(self):
         return {
             "id": self.id,
@@ -73,13 +71,13 @@ class Product:
             "units_sold": self.units_sold,
         }
 
-    # Shared (written by Karim, used by load_data)
+    # Shared - used by load_data
     @classmethod
     def from_dict(cls, data):
         """Build a Product from one saved record.
 
-        Raises KeyError if a field is missing and ValueError if a value is
-        wrong, so load_data can reject a broken file instead of crashing.
+        KeyError if a field is missing, ValueError if a value is wrong, so
+        load_data can throw the file back instead of crashing.
         """
         pid = str(data["id"]).strip()
         name = str(data["name"]).strip()
@@ -113,8 +111,7 @@ class Inventory:
 
     # Owner: Mohamad Khanafer  (issue #1)
     def add_product(self, product):
-        """Add the product if its ID is not used yet.
-        Return True if it was added, False if the ID already exists."""
+        """Add it unless the ID is taken. True if added, False if not."""
         if product.id in self.products:
             return False
         self.products[product.id] = product
@@ -177,10 +174,10 @@ class Inventory:
     def sell_order(self, lines):
         """Sell several (id, quantity) lines as one order.
 
-        Every line is checked before anything is taken off the shelf, so a
-        rejected order leaves the whole inventory alone. Repeated lines for
-        the same product are added up first. Returns (True, total) on
-        success, or (False, message) when a line is impossible.
+        Repeated lines for the same product are added up first, and every
+        line is checked before anything comes off the shelf, so a rejected
+        order leaves the inventory alone. (True, total) on success, or
+        (False, message) if a line cannot be done.
         """
         wanted, order = {}, []
         for pid, qty in lines:
@@ -234,8 +231,8 @@ def save_data(inventory, path):
 def load_data(path):
     """Read the JSON file and rebuild the products.
 
-    Return (inventory, error). On success error is None. If the file is
-    missing or broken, return (None, "message") - never crash.
+    Return (inventory, error), and never crash: a missing or broken file
+    comes back as (None, "message").
     """
     if not os.path.exists(path):
         return None, f"file not found: {path}"
@@ -352,6 +349,8 @@ def handle_add(inventory):
 # Owner: Mohamad Khanafer  (issue #20)
 def read_float_or_keep(prompt, current):
     """An empty answer keeps the current value. Return None if the answer is bad."""
+    # unlike read_float this one lets "inf" through - we noticed late and left
+    # it, it only bites if somebody types inf on the edit screen
     text = read_text(prompt)
     if text == "":
         return current

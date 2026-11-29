@@ -1,4 +1,4 @@
-A chatbot helped the three of us a few times; the rest is ours.
+The three of us used a chatbot a few times - questions, and a starting point for a couple of functions.
 
 ## Karim Abou Issa
 
@@ -17,6 +17,8 @@ A chatbot helped the three of us a few times; the rest is ours.
 **What I asked:** how to work out the units needed for the restock list.
 
 **What came back:** an explanation, which I used to write `units_needed`.
+
+**What I did myself:** everything else on my side - add and edit product, Find product, the minimum stock level and the restock list, the Summary report, their unit tests, half of the test record, and the pseudocode and flowchart for `add_product`.
 
 ## Ali Mohamad Dirani
 

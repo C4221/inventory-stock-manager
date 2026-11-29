@@ -2,13 +2,17 @@
 
 ## Rules
 
-1. **Never push to `main` directly.** Every change goes through a branch and a pull request.
-2. One branch per feature. Name it `feature/<what-it-does>`.
-3. Small commits with short messages that say what changed: `Add duplicate ID check`, not `update` or `fix stuff`.
-4. Run `python -m unittest -v` before opening a pull request. It must pass.
-5. Someone other than the author reviews the pull request. Karim merges it.
-6. Move your issue card on the project board: **In Progress** when you start, it goes to **Done** by itself when your PR is merged (write `Closes #N` in the PR description).
-7. Only edit the functions you own (see the `# Owner:` comment above each one). If you need to change someone else's function, ask them first.
+1. **Never push to `main` directly.** Everything goes through a branch and a
+   pull request.
+2. One branch per feature, named `feature/<what-it-does>`.
+3. Small commits, and say what changed in the message. `Add duplicate ID
+   check` is good. `update` and `fix stuff` are not.
+4. `python -m unittest -v` has to pass before you open the pull request.
+5. Someone other than the author reads the pull request. Karim merges it.
+6. Move your card on the project board when you start, and write `Closes #N`
+   in the pull request so it moves to Done on its own when it is merged.
+7. Only edit the functions you own. There is an `# Owner:` comment above each
+   one - if you need to change someone else's, ask first.
 
 ## First time setup
 
