@@ -206,7 +206,25 @@ def handle_add(inventory):
 
 # Owner: Karim Abou Issa  (issue #2)
 def handle_sell(inventory):
-    print("Sell stock is not ready yet (issue #2).")
+    pid = read_text("Product ID: ")
+    product = inventory.find_by_id(pid)
+    if product is None:
+        print(f"No product with ID '{pid}'.")
+        return
+
+    qty = read_int(f"Quantity to sell (in stock: {product.quantity}): ")
+    if qty is None:
+        print("Quantity must be a whole number.")
+        return
+
+    try:
+        sale_value = product.sell(qty)
+    except ValueError as error:
+        print("Sale rejected:", error)
+        return
+
+    print(f"Sold {qty} x {product.name} for ${sale_value:.2f}. "
+          f"{product.quantity} left in stock.")
 
 
 # Owner: Mohamad Khanafer  (issue #3)
