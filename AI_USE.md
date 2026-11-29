@@ -1,4 +1,4 @@
-A chatbot helped the three of us a few times; the rest is ours.
+A few questions and a couple of starting points, that is all we used it for.
 
 ## Karim Abou Issa
 

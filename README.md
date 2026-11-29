@@ -2,10 +2,11 @@
 
 CSC/BIF243 Python Project, Fall 2026.
 
-A console program for a small shop. It keeps products with their own minimum
-stock level, lets you add and edit them, sell a whole order at once, search,
-print a summary report, and save/load everything to a JSON file. Python 3,
-standard library only.
+A console program for a small shop. Every product carries its own minimum
+stock level, so the report can tell you what to reorder. You can add and edit
+products, search by name or ID, sell a whole order in one go, print a summary,
+and save or load the lot to a JSON file. Plain Python 3, standard library
+only, nothing to install.
 
 ## Team
 
@@ -72,7 +73,7 @@ sample_data.json      10 sample products in 4 categories, one out of stock
 test_inventory.py     unit tests
 tests.md              manual test table (12 tests, 6 per student)
 docs/design.md        pseudocode and flowcharts, one per student
-AI_USE.md             the tool we used, and who did what
+AI_USE.md             AI use, and who did what
 ```
 
 ## Classes and functions
@@ -100,14 +101,24 @@ AI_USE.md             the tool we used, and who did what
 
 ## How we worked
 
-- One GitHub issue per feature, one for testing and one for setup. Each issue
-  names the owner and how to check it.
-- Progress is tracked on the project board (To do / In progress / Done).
-- Each of us worked on our own branch and opened a pull request. The other team
-  member reviewed it before it was merged into `main`.
-- Commit history: each of us commits from our own GitHub account, so `git log`
-  and the Contributors page show who wrote what.
+- One GitHub issue per feature, plus one for testing and one for the setup.
+  Each issue names who owns it and how to check it.
+- Progress sat on the project board (To do / In progress / Done).
+- Each of us worked on our own branch and opened a pull request, and the other
+  one read it before it went into `main`.
+- Each of us commits from our own GitHub account, so `git log` and the
+  Contributors page show who wrote what.
+
+## Known issues
+
+Two things we know about and did not fix:
+
+- The edit screen takes `inf` as a price, the add screen does not, because
+  `read_float` rejects it and `read_float_or_keep` does not. It only shows up
+  if somebody actually types `inf`.
+- `Inventory.remove_product` works and has a test, but no menu option calls it
+  yet.
 
 ## Final version
 
-Final commit submitted: `<fill in before submission>`
+Final commit submitted: the last commit on `main`.

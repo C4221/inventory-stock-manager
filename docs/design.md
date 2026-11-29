@@ -1,7 +1,8 @@
 # Design: pseudocode and flowcharts
 
-One important function per student. GitHub draws the Mermaid flowcharts
-automatically when you open this file on the website.
+One important function each. GitHub draws the Mermaid diagrams below by
+itself when you open this file on the website, which is why they are diagrams
+and not screenshots.
 
 ---
 
