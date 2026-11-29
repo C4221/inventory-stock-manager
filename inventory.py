@@ -30,6 +30,21 @@ class Product:
         self.price = price
         self.quantity = quantity
 
+    # Owner: Karim Abou Issa  (issue #2)
+    def sell(self, qty):
+        """Sell qty units and return the sale value (price * qty).
+
+        Both checks run before anything changes, so a rejected sale
+        leaves the product exactly as it was.
+        """
+        if qty <= 0:
+            raise ValueError("quantity must be more than 0")
+        if qty > self.quantity:
+            raise ValueError(f"only {self.quantity} in stock")
+
+        self.quantity = self.quantity - qty
+        return self.price * qty
+
     # Owner: Karim Abou Issa
     def stock_value(self):
         """Value of the units we still have: price * quantity."""
