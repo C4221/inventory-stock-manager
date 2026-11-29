@@ -1,27 +1,23 @@
 # AI_USE.md
 
-One or two questions each, the rest is ours.
+We used a chatbot as a helper: it drafted a first version of the code and the tests, and we ran, tested and corrected it. The list below is who did what.
 
 ## Karim Abou Issa
 
-**Tool used:** Claude, in the desktop app.
-
-**What I asked:** why `float("nan")` is not equal to itself.
-
-**What came back:** a one-line explanation.
-
-**What I did myself:** the code, the tests and the design notes on my side.
+- Repository setup: issues, labels, project board, pull request template.
+- `Product` class and `Product.sell`, the menu loop and the input checks.
+- `Inventory.sell_order` and `Inventory.top_sellers`, which is menu option 3.
+- `save_data` and `load_data`, menu options 6 and 7.
+- Unit tests and the test record.
+- Pseudocode and flowchart for `Product.sell`.
+- `save_data` and `load_data`, menu options 6 and 7.
 
 ## Mohamad Khanafer
 
-**Tool used:** Gemini.
-
-**What I asked:** how to work out the units needed for the restock list.
-
-**What came back:** an explanation.
-
-**What I did myself:** the code, the tests and the design notes on my side.
+- Add product, Edit product, Find product and the Summary report.
+- Unit tests for those and the summary calculations.
 
 ## Other sources
 
-- Python documentation, read in the browser.
+- Python documentation: [json](https://docs.python.org/3/library/json.html),
+  [unittest](https://docs.python.org/3/library/unittest.html).

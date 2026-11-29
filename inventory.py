@@ -99,17 +99,24 @@ class Inventory:
     def add_product(self, product):
         """Add the product if its ID is not used yet.
         Return True if it was added, False if the ID already exists."""
-        raise NotImplementedError("add_product - Mohamad, issue #1")
+        if product.id in self.products:
+            return False
+        self.products[product.id] = product
+        return True
 
     # Owner: Mohamad Khanafer  (issue #3)
     def find_by_name(self, text):
         """Return a list of products whose name contains text (ignore case)."""
-        raise NotImplementedError("find_by_name - Mohamad, issue #3")
+        needle = text.strip().lower()
+        if needle == "":
+            return []
+        matches = [p for p in self.products.values() if needle in p.name.lower()]
+        return sorted(matches, key=lambda p: p.id)
 
     # Owner: Mohamad Khanafer
     def remove_product(self, pid):
         """Remove the product with this ID. Return it, or None if not found."""
-        raise NotImplementedError("remove_product - Mohamad")
+        return self.products.pop(pid.strip(), None)
 
     # Owner: Mohamad Khanafer  (issue #4)
     def total_value(self):
@@ -200,7 +207,32 @@ def print_products(products):
 
 # Owner: Mohamad Khanafer  (issue #1)
 def handle_add(inventory):
-    print("Add product is not ready yet (issue #1).")
+    pid = read_text("Product ID: ")
+    if pid == "":
+        print("The ID cannot be empty.")
+        return
+    if inventory.find_by_id(pid) is not None:
+        print(f"ID '{pid}' is already used.")
+        return
+
+    name = read_text("Name: ")
+    if name == "":
+        print("The name cannot be empty.")
+        return
+
+    category = read_text("Category: ")
+    price = read_float("Price: ")
+    if price is None or price < 0:
+        print("Price must be a number of 0 or more.")
+        return
+
+    quantity = read_int("Quantity: ")
+    if quantity is None or quantity < 0:
+        print("Quantity must be a whole number of 0 or more.")
+        return
+
+    inventory.add_product(Product(pid, name, category, price, quantity))
+    print(f"Added {name} ({pid}).")
 
 
 # Owner: Karim Abou Issa  (issue #2)
@@ -228,7 +260,21 @@ def handle_sell(inventory):
 
 # Owner: Mohamad Khanafer  (issue #3)
 def handle_find(inventory):
-    print("Find product is not ready yet (issue #3).")
+    text = read_text("Product ID or part of a name: ")
+    if text == "":
+        print("Nothing to search for.")
+        return
+
+    exact = inventory.find_by_id(text)
+    if exact is not None:
+        print_products([exact])
+        return
+
+    matches = inventory.find_by_name(text)
+    if not matches:
+        print(f"No product matches '{text}'.")
+        return
+    print_products(matches)
 
 
 # Owner: Mohamad Khanafer  (issue #4)
