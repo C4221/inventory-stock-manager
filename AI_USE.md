@@ -1,4 +1,4 @@
-The three of us used a chatbot a few times - questions, and a starting point for a couple of functions.
+A chatbot helped the three of us a few times; the rest is ours.
 
 ## Karim Abou Issa
 
@@ -14,6 +14,10 @@ The three of us used a chatbot a few times - questions, and a starting point for
 
 **Tool used:** Gemini.
 
+**What I asked:** how to work out the units needed for the restock list.
+
+**What came back:** an explanation, which I used to write `units_needed`.
+
 ## Ali Mohamad Dirani
 
 **Tool used:** a chatbot, twice, on my phone.
@@ -21,3 +25,5 @@ The three of us used a chatbot a few times - questions, and a starting point for
 **What I asked:** how `json.dump` handles a list of dicts, whether `sort` keeps ties in order, and why `float("nan")` is not equal to itself.
 
 **What came back:** an explanation each time.
+
+**What I did myself:** `Product.sell` and `sell_order`, `save_data` / `load_data`, `top_sellers`, `read_float`, the order and file menu options and the menu loop, with their tests.
