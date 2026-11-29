@@ -45,34 +45,32 @@ flowchart TD
 
 ---
 
-## Mohamad Khanafer - `Inventory.add_product(product)` _(to do)_
+## Mohamad Khanafer - `Inventory.add_product(product)`
+
+Called by menu option 1, after the ID, name, category, price and quantity have
+been read and checked.
 
 ### Pseudocode
 
 ```
-(Mohamad)
+FUNCTION add_product(product)
+    IF product.id IS ALREADY a key of self.products THEN
+        RETURN False
+    END IF
+    self.products[product.id] <- product
+    RETURN True
+END FUNCTION
 ```
+
+The ID is used as the dictionary key, so an existing product is never
+overwritten.
 
 ### Flowchart
 
 ```mermaid
 flowchart TD
-    A([Start]) --> B([Mohamad: fill in])
-```
-
----
-
-## Ali Dirani - `load_data(path)` _(to do)_
-
-### Pseudocode
-
-```
-(Ali)
-```
-
-### Flowchart
-
-```mermaid
-flowchart TD
-    A([Start]) --> B([Ali: fill in])
+    A([Start: add_product product]) --> B{id already a key?}
+    B -- Yes --> C([Return False - keep the old product])
+    B -- No --> D[products id = product]
+    D --> E([Return True - added])
 ```

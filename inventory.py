@@ -3,9 +3,8 @@ Inventory and Stock Manager
 CSC/BIF243 Python Project - Fall 2026
 
 Team:
-    Karim Abou Issa    - Product class, Sell stock, menu loop, input checks
-    Mohamad Khanafer   - Add product, Find product
-    Ali Dirani         - Summary report, Save and Load
+    Karim Abou Issa    - Product class, Sell stock, menu loop, input checks, Save and Load
+    Mohamad Khanafer   - Add product, Find product, Summary report
 
 Run with:  python inventory.py
 """
@@ -50,7 +49,7 @@ class Product:
         """Value of the units we still have: price * quantity."""
         return self.price * self.quantity
 
-    # Shared (written by Karim, used by Ali's save_data)
+    # Shared (written by Karim, used by save_data)
     def to_dict(self):
         return {
             "id": self.id,
@@ -60,7 +59,7 @@ class Product:
             "quantity": self.quantity,
         }
 
-    # Shared (written by Karim, used by Ali's load_data)
+    # Shared (written by Karim, used by load_data)
     @classmethod
     def from_dict(cls, data):
         """Build a Product from one saved record.
@@ -112,17 +111,17 @@ class Inventory:
         """Remove the product with this ID. Return it, or None if not found."""
         raise NotImplementedError("remove_product - Mohamad")
 
-    # Owner: Ali Dirani  (issue #4)
+    # Owner: Mohamad Khanafer  (issue #4)
     def total_value(self):
         """Return the stock value of all products added together."""
         raise NotImplementedError("total_value - Ali, issue #4")
 
-    # Owner: Ali Dirani  (issue #4)
+    # Owner: Mohamad Khanafer  (issue #4)
     def value_by_category(self):
         """Return a dict {category: total stock value of that category}."""
         raise NotImplementedError("value_by_category - Ali, issue #4")
 
-    # Owner: Ali Dirani  (issue #4)
+    # Owner: Mohamad Khanafer  (issue #4)
     def low_stock(self, limit):
         """Return a list of products with quantity <= limit."""
         raise NotImplementedError("low_stock - Ali, issue #4")
@@ -132,13 +131,13 @@ class Inventory:
 # Save and Load
 # ---------------------------------------------------------------------------
 
-# Owner: Ali Dirani  (issue #5)
+# Owner: Karim Abou Issa  (issue #5)
 def save_data(inventory, path):
     """Write every product to a JSON file. Return how many were saved."""
     raise NotImplementedError("save_data - Ali, issue #5")
 
 
-# Owner: Ali Dirani  (issue #5)
+# Owner: Karim Abou Issa  (issue #5)
 def load_data(path):
     """Read the JSON file and rebuild the products.
 
@@ -232,17 +231,17 @@ def handle_find(inventory):
     print("Find product is not ready yet (issue #3).")
 
 
-# Owner: Ali Dirani  (issue #4)
+# Owner: Mohamad Khanafer  (issue #4)
 def handle_report(inventory):
     print("Summary report is not ready yet (issue #4).")
 
 
-# Owner: Ali Dirani  (issue #5)
+# Owner: Karim Abou Issa  (issue #5)
 def handle_save(inventory):
     print("Save is not ready yet (issue #5).")
 
 
-# Owner: Ali Dirani  (issue #5)
+# Owner: Karim Abou Issa  (issue #5)
 def handle_load(inventory):
     """Return the inventory to use from now on (the old one if loading fails)."""
     print("Load is not ready yet (issue #5).")

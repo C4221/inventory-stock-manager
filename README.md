@@ -10,9 +10,8 @@ to a JSON file. Python 3, standard library only.
 
 | Name | Role |
 |---|---|
-| Karim Abou Issa | Repository owner, `Product` class, Sell stock, menu, input checks |
-| Mohamad Khanafer | Add product, Find product |
-| Ali Dirani | Summary report, Save and Load |
+| Karim Abou Issa | Repository owner, `Product` class, Sell stock, menu, input checks, Save and Load |
+| Mohamad Khanafer | Add product, Find product, Summary report |
 
 ## How to run
 
@@ -68,7 +67,7 @@ exact input to type and the result we expect.
 inventory.py          the whole program (classes, file functions, menu)
 sample_data.json      10 sample products in 4 categories, one out of stock
 test_inventory.py     unit tests
-tests.md              manual test table (12 tests, 4 per student)
+tests.md              manual test table (12 tests, 6 per student)
 docs/design.md        pseudocode and flowcharts, one per student
 AI_USE.md             who worked on what
 ```
@@ -83,24 +82,26 @@ AI_USE.md             who worked on what
 | `Product.to_dict()` / `from_dict()` | Shared (Karim) | Convert to and from a saved record, with checks on the values |
 | `read_int`, `read_float`, `read_text` | Karim | Read input without crashing on bad values |
 | `main()` | Karim | Menu loop |
+| `save_data`, `load_data` | Karim | JSON file save and load, safe on missing or corrupt files |
+| `handle_save`, `handle_load` | Karim | Menu options 5 and 6 |
 | `Inventory.add_product` | Mohamad | Adds a product unless the ID already exists |
-| `Inventory.find_by_name` | Mohamad | Case-insensitive search on part of the name |
 | `Inventory.remove_product` | Mohamad | Removes a product by ID |
-| `Inventory.total_value` | Ali | Total stock value of all products |
-| `Inventory.value_by_category` | Ali | Stock value grouped by category |
-| `Inventory.low_stock(limit)` | Ali | Products with quantity at or below the limit |
-| `save_data`, `load_data` | Ali | JSON file save and load, safe on missing/corrupt files |
-| `Inventory.find_by_id`, `product_line`, `print_products` | Shared | Small helpers used by everyone |
+| `Inventory.find_by_name` | Mohamad | Case-insensitive search on part of the name |
+| `Inventory.total_value` | Mohamad | Total stock value of all products |
+| `Inventory.value_by_category` | Mohamad | Stock value grouped by category |
+| `Inventory.low_stock(limit)` | Mohamad | Products with quantity at or below the limit |
+| `handle_add`, `handle_find`, `handle_report` | Mohamad | Menu options 1, 3 and 4 |
+| `Inventory.find_by_id`, `product_line`, `print_products` | Shared | Small helpers used by both of us |
 
 ## How we worked
 
 - One GitHub issue per feature (Add, Sell, Find, Report, Save/Load), one for
   testing and one for setup. Each issue names the owner and how to check it.
 - Progress is tracked on the project board (To do / In progress / Done).
-- Each of us worked on our own branch and opened a pull request. Another team
+- Each of us worked on our own branch and opened a pull request. The other team
   member reviewed it before it was merged into `main`.
-- Commit history: every commit is made from the author's own GitHub account,
-  so `git log` and the Contributors page show who wrote what.
+- Commit history: each of us commits from our own GitHub account, so `git log`
+  and the Contributors page show who wrote what.
 
 ## Final version
 

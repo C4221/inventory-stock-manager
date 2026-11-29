@@ -2,16 +2,15 @@
 
 Notes for whoever is working in this repository.
 
-CSC/BIF243 Python project. Three students, console inventory app, Python 3,
+CSC/BIF243 Python project. Two students, console inventory app, Python 3,
 standard library only.
 
 ## Who owns what
 
 | Person | Owns |
 |---|---|
-| Karim Abou Issa | `Product` class, `Product.sell`, menu loop, input checks (done, on `main`) |
-| Mohamad Khanafer | issue #1 Add product and issue #3 Find product - branch `feature/add-find` |
-| Ali Dirani | issue #4 Summary report and issue #5 Save and Load - branch `feature/report-save-load` |
+| Karim Abou Issa | `Product` class, `Product.sell`, menu loop, input checks, `save_data`/`load_data` - issues #2 and #5 |
+| Mohamad Khanafer | Add product, Find product, Summary report - issues #1, #3 and #4 |
 
 ## Rules
 
