@@ -1,7 +1,7 @@
 # Test record
 
 All manual tests start from a fresh run: `python inventory.py`, then choose
-**6 (Load)** so the 10 products in `sample_data.json` are in memory, unless the
+**7 (Load)** so the 10 products in `sample_data.json` are in memory, unless the
 test says otherwise. Fill in **Actual** and **Pass?** after running each test on
 the final `main` branch.
 
@@ -9,22 +9,21 @@ Automatic tests: `python -m unittest -v`.
 
 | # | Feature | Student | Input | Expected | Actual | Pass? |
 |---|---|---|---|---|---|---|
-| 1 | Sell stock (valid) | Karim | 2, `P001`, `5` | "Sold 5 x USB-C Cable for $22.50. 35 left in stock." | Product ID: Quantity to sell (in stock: 40): Sold 5 x USB-C Cable for $22... | Pass |
-| 2 | Sell stock (more than stock) | Karim | 2, `P003`, `10` | "Sale rejected: only 3 in stock". P003 still has 3. | Product ID: Quantity to sell (in stock: 3): Sale rejected: only 3 in stock | Pass |
-| 3 | Sell stock (exact limit: all remaining) | Karim | 2, `P010`, `2`, then 4 | Sale of $178.00, 0 left. Report lists P010 as low stock. | Product ID: Quantity to sell (in stock: 2): Sold 2 x Office Chair for $178.. | Pass |
-| 4 | Menu (invalid choice) | Karim | `9`, then `abc` | "Invalid choice. Please enter a number from 1 to 7." twice, menu shown again. | Invalid choice. Please enter a number from 1 to 7. | Pass |
-| 5 | Save then Load | Karim | 2 `P002` `5`, then 5, then 7. Run again, 6, 3 `P002` | P002 shows quantity 10 after reload. | P002   Wireless Mouse           Electronics  $   12.99    10 | Pass |
-| 6 | Load (missing file) | Karim | Rename `sample_data.json`, run, 1 add a product, then 6 | File-not-found message, the added product is still there. | uld not load: file not found: sample_data.json | Pass |
-| 7 | Add product (valid) | Mohamad | 1, `P011`, `Sticky Notes`, `Stationery`, `1.75`, `30` | Product added. Find `P011` shows it. | Product ID: Name: Category: Price: Quantity: Added Sticky Notes (P011). | Pass |
-| 8 | Add product (duplicate ID) | Mohamad | 1, `P001`, ... | Rejected: ID already exists. P001 unchanged. | Product ID: ID 'P001' is already used. | Pass |
-| 9 | Add product (invalid price) | Mohamad | 1, `P012`, `Tape`, `Stationery`, `-3` (and `abc`) | Rejected with a message. No P012 added. | Product ID: Name: Category: Price: Price must be a number of 0 or more. | Pass |
-| 10 | Find product (no match) | Mohamad | 3, `laptop` | "No product matches 'laptop'." | Product ID or part of a name: No product matches 'laptop'. | Pass |
-| 11 | Summary report (no records) | Mohamad | Fresh start, **do not load**, choose 4 | 0 products, total value $0.00, no crash. | Products stored  : 0 | Pass |
-| 12 | Summary report (with data) | Mohamad | 4 | 10 products, total $1052.35, categories, low stock P003 P005 P006 P009 P010. | Total stock value: $1052.35 | Pass |
+| 1 | Sell an order (two valid lines) | Karim | 7, 3, `P001` `5`, `P002` `2`, blank ID | Order accepted, total $48.48. P001 falls to 35. | Order accepted. Total: $48.48 | Pass |
+| 2 | Sell an order (exact limit: all remaining) | Karim | 7, 3, `P010` `2`, blank ID, 5 | Order accepted, $178.00, 0 left. P010 is below its minimum in the report. | Order accepted. Total: $178.00 | Pass |
+| 3 | Sell an order (one line too big) | Karim | 7, 3, `P001` `5`, `P002` `99`, blank ID | Order rejected: only 15 in stock. No stock changed. | Order rejected: Wireless Mouse: only 15 in stock | Pass |
+| 4 | Sell an order (unknown ID, then empty) | Karim | 7, 3, `P999`, blank ID | "No product with ID 'P999'." then "The order was empty." | Product ID: No product with ID 'P999'. | Pass |
+| 5 | Save then Load | Karim | 7, 3 `P002` `5`, blank, 6, 8. Run again, 7, 4, `P002` | P002 shows quantity 10 after the reload. | P002   Wireless Mouse           Electronics  $   12.99    10 | Pass |
+| 6 | Load (missing file) | Karim | Rename `sample_data.json`, run, 1 add a product, then 7 | File-not-found message, the added product is still there. | uld not load: file not found: sample_data.json | Pass |
+| 7 | Add product with a minimum level | Mohamad | 7, 1, `P011`, `Sticky Notes`, `Stationery`, `1.75`, `30`, `12` | Product added. Find `P011` shows it. | Product ID: Name: Category: Price: Quantity: Minimum stock level (0 for .. | Pass |
+| 8 | Add product (duplicate ID) | Mohamad | 7, 1, `P001` | Rejected: ID already exists. P001 unchanged. | Product ID: ID 'P001' is already used. | Pass |
+| 9 | Add product (invalid price) | Mohamad | 7, 1, `P012`, `Tape`, `Stationery`, `-3` | Rejected with a message. Find `P012` finds nothing. | Product ID: Name: Category: Price: Price must be a number of 0 or more. | Pass |
+| 10 | Edit product (blank keeps the value) | Mohamad | 7, 2, `P001`, blanks, `6.00`, blanks, 4, `P001` | Price becomes 6.00, name and quantity unchanged. | Name [USB-C Cable]: Category [Electronics]: Price [4.5]: Quantity [40]: .. | Pass |
+| 11 | Find product (no match) | Mohamad | 7, 4, `laptop` | "No product matches 'laptop'." | Product ID or part of a name: No product matches 'laptop'. | Pass |
+| 12 | Summary report (no records, then with data) | Mohamad | 5 on a fresh start; then 7, 3 `P001` `5`, blank, 5 | 0 products and $0.00 when empty. With data: total, below-minimum list with units needed, top seller P001. | Top sellers (5 sold): P001 | Pass |
 
 Notes:
-- Test 3 is the exact boundary: selling exactly the quantity in stock must work
-  and leave 0, while selling one more (test 2) must be rejected.
-- Test 12 total, worked out by hand: 180 + 194.85 + 26.25 + 135 + 0 + 30 + 165
-  + 47.25 + 96 + 178 = 1052.35.
+- Test 2 is the exact boundary: selling the whole remaining stock is accepted,
+  while test 3 sells one more than there is and the whole order is rejected.
+- Test 12 checks the empty case first, so the report never divides by nothing.
 - Test 6: rename the file back to `sample_data.json` afterwards.
