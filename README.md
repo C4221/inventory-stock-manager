@@ -72,7 +72,7 @@ exact input to type and the result we expect.
 inventory.py          the whole program (classes, file functions, menu)
 sample_data.json      10 sample products in 4 categories, one out of stock
 test_inventory.py     unit tests
-tests.md              manual test record (12 tests across the three of us)
+tests.md              manual test record (12 tests, four run by each of us)
 docs/design.md        pseudocode and flowcharts, one per student
 AI_USE.md             AI use, and who did what
 ```

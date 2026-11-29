@@ -19,8 +19,8 @@ Automatic tests: `python -m unittest -v`.
 | 8 | Add product (duplicate ID) | Mohamad | 7, 1, `P001` | Rejected: ID already exists. P001 unchanged. | Product ID: ID 'P001' is already used. | Pass |
 | 9 | Add product (invalid price) | Mohamad | 7, 1, `P012`, `Tape`, `Stationery`, `-3` | Rejected with a message. Find `P012` finds nothing. | Product ID: Name: Category: Price: Price must be a number of 0 or more. | Pass |
 | 10 | Edit product (blank keeps the value) | Mohamad | 7, 2, `P001`, blanks, `6.00`, blanks, 4, `P001` | Price becomes 6.00, name and quantity unchanged. | Name [USB-C Cable]: Category [Electronics]: Price [4.5]: Quantity [40]: .. | Pass |
-| 11 | Find product (no match) | Mohamad | 7, 4, `laptop` | "No product matches 'laptop'." | Product ID or part of a name: No product matches 'laptop'. | Pass |
-| 12 | Summary report (no records, then with data) | Mohamad | 5 on a fresh start; then 7, 3 `P001` `5`, blank, 5 | 0 products and $0.00 when empty. With data: total, below-minimum list with units needed, top seller P001. | Top sellers (5 sold): P001 | Pass |
+| 11 | Find product (no match) | Karim | 7, 4, `laptop` | "No product matches 'laptop'." | Product ID or part of a name: No product matches 'laptop'. | Pass |
+| 12 | Summary report (no records, then with data) | Karim | 5 on a fresh start; then 7, 3 `P001` `5`, blank, 5 | 0 products and $0.00 when empty. With data: total, below-minimum list with units needed, top seller P001. | Top sellers (5 sold): P001 | Pass |
 
 Notes:
 - Tests 2 and 3 are the boundary pair: selling the last of the stock is fine,
