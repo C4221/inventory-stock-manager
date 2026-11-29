@@ -29,3 +29,9 @@ The three of us used a chatbot a few times - questions, and a starting point for
 **What came back:** an explanation each time.
 
 **What I did myself:** `Product.sell` and `sell_order`, `save_data` / `load_data`, `top_sellers`, `read_float`, the order and file menu options and the menu loop, with their tests.
+
+## Other sources
+
+- Python documentation, read in the browser: [json](https://docs.python.org/3/library/json.html), [unittest](https://docs.python.org/3/library/unittest.html), [float](https://docs.python.org/3/library/functions.html#float) - screenshot below
+
+![the float page in the docs](docs/float.png)
