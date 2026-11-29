@@ -1,4 +1,4 @@
-The three of us used a chatbot a few times - questions, and a starting point for a couple of functions.
+We used a chatbot a few times, mostly for questions.
 
 ## Karim Abou Issa
 
