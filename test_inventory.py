@@ -358,6 +358,16 @@ class TestEditProduct(unittest.TestCase):
     def test_edit_unknown_id(self):
         self.assertFalse(self.inventory.edit_product("P999", price=1.0))
 
+    def test_edit_price_refuses_inf(self):
+        # the edit reader used to let float("inf") through and store it
+        answers = ["P001", "", "", "inf", "", ""]
+        with patch("builtins.input", side_effect=answers), \
+             patch("builtins.print") as fake_print:
+            handle_edit(self.inventory)
+        self.assertIn("Nothing was changed",
+                      " ".join(str(call.args) for call in fake_print.call_args_list))
+        self.assertEqual(self.inventory.find_by_id("P001").price, 4.5)
+
 
 # Owner: Mohamad Khanafer  (issue #4)
 class TestReportMenu(unittest.TestCase):
