@@ -19,7 +19,7 @@ to a JSON file. Python 3, standard library only.
 You need Python 3.8 or newer. No packages to install.
 
 ```
-git clone https://github.com/<owner>/inventory-stock-manager.git
+git clone https://github.com/C4221/inventory-stock-manager.git
 cd inventory-stock-manager
 python inventory.py
 ```
