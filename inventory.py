@@ -121,17 +121,21 @@ class Inventory:
     # Owner: Mohamad Khanafer  (issue #4)
     def total_value(self):
         """Return the stock value of all products added together."""
-        raise NotImplementedError("total_value - Ali, issue #4")
+        return sum(product.stock_value() for product in self.products.values())
 
     # Owner: Mohamad Khanafer  (issue #4)
     def value_by_category(self):
         """Return a dict {category: total stock value of that category}."""
-        raise NotImplementedError("value_by_category - Ali, issue #4")
+        totals = {}
+        for product in self.products.values():
+            totals[product.category] = totals.get(product.category, 0) + product.stock_value()
+        return totals
 
     # Owner: Mohamad Khanafer  (issue #4)
     def low_stock(self, limit):
         """Return a list of products with quantity <= limit."""
-        raise NotImplementedError("low_stock - Ali, issue #4")
+        return sorted((product for product in self.products.values()
+                       if product.quantity <= limit), key=lambda product: product.id)
 
 
 # ---------------------------------------------------------------------------
@@ -279,7 +283,18 @@ def handle_find(inventory):
 
 # Owner: Mohamad Khanafer  (issue #4)
 def handle_report(inventory):
-    print("Summary report is not ready yet (issue #4).")
+    print(f"Products stored  : {len(inventory.products)}")
+    print(f"Total stock value: ${inventory.total_value():.2f}")
+
+    if inventory.products:
+        print("\nValue per category")
+        for category, value in sorted(inventory.value_by_category().items()):
+            print(f"  {category:<14} ${value:.2f}")
+
+    low = inventory.low_stock(LOW_STOCK_LIMIT)
+    print(f"\nLow stock (quantity <= {LOW_STOCK_LIMIT}): {len(low)}")
+    for product in low:
+        print("  " + product_line(product))
 
 
 # Owner: Karim Abou Issa  (issue #5)

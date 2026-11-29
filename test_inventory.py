@@ -6,10 +6,11 @@ Run with:  python -m unittest -v
 Each person adds a test class for the code they own.
 """
 
+import json
 import unittest
 from unittest.mock import patch
 
-from inventory import Product, Inventory, read_int, read_float, handle_sell
+from inventory import Product, Inventory, read_int, read_float, handle_sell, handle_report
 
 
 # Owner: Karim Abou Issa
@@ -201,7 +202,53 @@ class TestAddAndFind(unittest.TestCase):
 
 # Owner: Mohamad Khanafer  (issue #4)
 class TestReport(unittest.TestCase):
-    """Tests for total_value, value_by_category and low_stock go here."""
+
+    def setUp(self):
+        self.inventory = Inventory()
+        self.inventory.add_product(Product("P001", "USB-C Cable", "Electronics", 4.5, 40))
+        self.inventory.add_product(Product("P004", "A4 Notebook", "Stationery", 2.25, 60))
+        self.inventory.add_product(Product("P010", "Office Chair", "Furniture", 89.0, 2))
+
+    def test_total_value(self):
+        self.assertAlmostEqual(self.inventory.total_value(), 493.0)
+
+    def test_total_value_of_empty_inventory(self):
+        self.assertEqual(Inventory().total_value(), 0)
+
+    def test_value_by_category(self):
+        self.assertEqual(self.inventory.value_by_category(),
+                         {"Electronics": 180.0, "Stationery": 135.0, "Furniture": 178.0})
+
+    def test_low_stock_uses_the_limit(self):
+        self.assertEqual([p.id for p in self.inventory.low_stock(5)], ["P010"])
+        self.assertEqual([p.id for p in self.inventory.low_stock(40)], ["P001", "P010"])
+
+    def test_low_stock_of_empty_inventory(self):
+        self.assertEqual(Inventory().low_stock(5), [])
+
+
+# Owner: Mohamad Khanafer  (issue #4)
+class TestReportMenu(unittest.TestCase):
+    """Runs the real menu action and checks what it printed."""
+
+    def run_report(self, inventory):
+        with patch("builtins.print") as fake_print:
+            handle_report(inventory)
+        return " ".join(str(call.args) for call in fake_print.call_args_list)
+
+    def test_report_with_no_products(self):
+        output = self.run_report(Inventory())
+        self.assertIn("$0.00", output)
+
+    def test_report_totals_the_sample_data(self):
+        inventory = Inventory()
+        with open("sample_data.json", encoding="utf-8") as handle:
+            for record in json.load(handle):
+                inventory.add_product(Product.from_dict(record))
+        output = self.run_report(inventory)
+        self.assertIn("$1052.35", output)
+        self.assertIn("Electronics", output)
+        self.assertIn("P010", output)
 
 
 # ---------------------------------------------------------------------------
