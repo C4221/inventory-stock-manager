@@ -349,14 +349,15 @@ def handle_add(inventory):
 # Owner: Mohamad Khanafer  (issue #20)
 def read_float_or_keep(prompt, current):
     """An empty answer keeps the current value. Return None if the answer is bad."""
-    # unlike read_float this one lets "inf" through - we noticed late and left
-    # it, it only bites if somebody types inf on the edit screen
     text = read_text(prompt)
     if text == "":
         return current
     try:
         value = float(text)
     except ValueError:
+        return None
+    # float() also accepts "nan" and "inf", which are no use as a price
+    if value != value or value in (float("inf"), float("-inf")):
         return None
     return value if value >= 0 else None
 
