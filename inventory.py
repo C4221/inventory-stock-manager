@@ -39,7 +39,7 @@ class Product:
         """How many units are missing to get back to the minimum."""
         return max(0, self.min_stock - self.quantity)
 
-    # Owner: Karim Abou Issa  (issue #2)
+    # Owner: Ali Mohamad Dirani (issue #2)
     def sell(self, qty):
         """Sell qty units and return what they were worth.
 
@@ -60,6 +60,7 @@ class Product:
         return self.price * self.quantity
 
     # Shared - used by save_data
+    # Owner: Karim Abou Issa
     def to_dict(self):
         return {
             "id": self.id,
@@ -73,6 +74,7 @@ class Product:
 
     # Shared - used by load_data
     @classmethod
+    # Owner: Karim Abou Issa
     def from_dict(cls, data):
         """Build a Product from one saved record.
 
@@ -105,6 +107,7 @@ class Inventory:
         self.products = {}
 
     # Shared
+    # Owner: Karim Abou Issa
     def find_by_id(self, pid):
         """Return the Product with this exact ID, or None."""
         return self.products.get(pid.strip())
@@ -170,7 +173,7 @@ class Inventory:
         return [(product, product.units_needed())
                 for product in sorted(low, key=lambda product: product.id)]
 
-    # Owner: Karim Abou Issa  (issue #21)
+    # Owner: Ali Mohamad Dirani (issue #21)
     def sell_order(self, lines):
         """Sell several (id, quantity) lines as one order.
 
@@ -201,7 +204,7 @@ class Inventory:
             total += self.products[pid].sell(wanted[pid])
         return True, total
 
-    # Owner: Karim Abou Issa  (issue #22)
+    # Owner: Ali Mohamad Dirani (issue #22)
     def top_sellers(self):
         """Every product tied for the highest number of units sold."""
         if not self.products:
@@ -217,7 +220,7 @@ class Inventory:
 # Save and Load
 # ---------------------------------------------------------------------------
 
-# Owner: Karim Abou Issa  (issue #5)
+# Owner: Ali Mohamad Dirani (issue #5)
 def save_data(inventory, path):
     """Write every product to a JSON file. Return how many were saved."""
     records = [product.to_dict() for product in inventory.products.values()]
@@ -227,7 +230,7 @@ def save_data(inventory, path):
     return len(records)
 
 
-# Owner: Karim Abou Issa  (issue #5)
+# Owner: Ali Mohamad Dirani (issue #5)
 def load_data(path):
     """Read the JSON file and rebuild the products.
 
@@ -279,7 +282,7 @@ def read_int(prompt):
         return None
 
 
-# Owner: Karim Abou Issa
+# Owner: Ali Mohamad Dirani
 def read_float(prompt):
     """Ask for a number like 4.5. Return it, or None if the input is not one."""
     text = input(prompt).strip()
@@ -294,12 +297,14 @@ def read_float(prompt):
 
 
 # Shared - one line of the product table
+# Owner: Karim Abou Issa
 def product_line(product):
     return (f"{product.id:<6} {product.name:<24} {product.category:<12} "
             f"${product.price:>8.2f} {product.quantity:>5}")
 
 
 # Shared - print a list of products with a header
+# Owner: Karim Abou Issa
 def print_products(products):
     print(f"{'ID':<6} {'Name':<24} {'Category':<12} {'Price':>9} {'Qty':>5}")
     print("-" * 60)
@@ -400,7 +405,7 @@ def handle_edit(inventory):
     print(f"Updated {name} ({pid}).")
 
 
-# Owner: Karim Abou Issa  (issue #21)
+# Owner: Ali Mohamad Dirani (issue #21)
 def handle_sell(inventory):
     """Menu option 3. Reads order lines until the ID is left blank."""
     print("Type a product ID and a quantity. Leave the ID blank to finish the order.")
@@ -484,7 +489,7 @@ def handle_report(inventory):
         print("\nTop sellers: nothing sold yet")
 
 
-# Owner: Karim Abou Issa  (issue #5)
+# Owner: Ali Mohamad Dirani (issue #5)
 def handle_save(inventory):
     if not inventory.products:
         print("There is nothing to save yet.")
@@ -493,7 +498,7 @@ def handle_save(inventory):
     print(f"Saved {count} product(s) to {DATA_FILE}.")
 
 
-# Owner: Karim Abou Issa  (issue #5)
+# Owner: Ali Mohamad Dirani (issue #5)
 def handle_load(inventory):
     """Return the inventory to use from now on (the old one if loading fails)."""
     loaded, error = load_data(DATA_FILE)
@@ -521,7 +526,7 @@ MENU = """
 8. Exit"""
 
 
-# Owner: Karim Abou Issa
+# Owner: Ali Mohamad Dirani
 def main():
     inventory = Inventory()
 
