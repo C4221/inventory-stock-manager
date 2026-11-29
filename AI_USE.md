@@ -1,4 +1,4 @@
-A few questions and a couple of starting points, that is all we used it for.
+The three of us used a chatbot a few times - questions, and a starting point for a couple of functions.
 
 ## Karim Abou Issa
 
@@ -7,6 +7,8 @@ A few questions and a couple of starting points, that is all we used it for.
 **What I asked:** how to keep `to_dict` and `from_dict` in step, and whether a blank name in the saved file should be allowed.
 
 **What came back:** an explanation, and a nudge to raise on a damaged record instead of loading it half-built.
+
+**What I did myself:** the repository setup, the `Product` fields and `stock_value`, `to_dict` / `from_dict`, `find_by_id`, `read_int` / `read_text`, the print helpers, four of the manual tests, the unit tests and the test plan, and the pseudocode and flowchart for `from_dict`.
 
 ## Mohamad Khanafer
 
