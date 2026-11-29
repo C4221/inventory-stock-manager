@@ -145,7 +145,11 @@ class Inventory:
 # Owner: Karim Abou Issa  (issue #5)
 def save_data(inventory, path):
     """Write every product to a JSON file. Return how many were saved."""
-    raise NotImplementedError("save_data - Ali, issue #5")
+    records = [product.to_dict() for product in inventory.products.values()]
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(records, handle, indent=2)
+        handle.write("\n")
+    return len(records)
 
 
 # Owner: Karim Abou Issa  (issue #5)
@@ -155,7 +159,30 @@ def load_data(path):
     Return (inventory, error). On success error is None. If the file is
     missing or broken, return (None, "message") - never crash.
     """
-    raise NotImplementedError("load_data - Ali, issue #5")
+    if not os.path.exists(path):
+        return None, f"file not found: {path}"
+
+    try:
+        with open(path, encoding="utf-8") as handle:
+            records = json.load(handle)
+    except json.JSONDecodeError as error:
+        return None, f"'{path}' is not valid JSON ({error})"
+    except OSError as error:
+        return None, f"could not read '{path}' ({error})"
+
+    if not isinstance(records, list):
+        return None, f"'{path}' should hold a list of products"
+
+    inventory = Inventory()
+    for record in records:
+        try:
+            product = Product.from_dict(record)
+        except (KeyError, TypeError, ValueError) as error:
+            return None, f"bad record in '{path}': {error}"
+        if not inventory.add_product(product):
+            return None, f"duplicate ID {product.id} in '{path}'"
+
+    return inventory, None
 
 
 # ---------------------------------------------------------------------------
@@ -299,14 +326,23 @@ def handle_report(inventory):
 
 # Owner: Karim Abou Issa  (issue #5)
 def handle_save(inventory):
-    print("Save is not ready yet (issue #5).")
+    if not inventory.products:
+        print("There is nothing to save yet.")
+        return
+    count = save_data(inventory, DATA_FILE)
+    print(f"Saved {count} product(s) to {DATA_FILE}.")
 
 
 # Owner: Karim Abou Issa  (issue #5)
 def handle_load(inventory):
     """Return the inventory to use from now on (the old one if loading fails)."""
-    print("Load is not ready yet (issue #5).")
-    return inventory
+    loaded, error = load_data(DATA_FILE)
+    if loaded is None:
+        print(f"Could not load: {error}")
+        print("Keeping the products already in memory.")
+        return inventory
+    print(f"Loaded {len(loaded.products)} product(s) from {DATA_FILE}.")
+    return loaded
 
 
 # ---------------------------------------------------------------------------
