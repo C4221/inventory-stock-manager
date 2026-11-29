@@ -3,7 +3,9 @@ Unit tests for the Inventory and Stock Manager.
 
 Run with:  python -m unittest -v
 
-Each person adds a test class for the code they own.
+Each person adds a test class for the code they own. Nothing here touches the
+network, and the file tests work on a temp copy instead of the real
+sample_data.json.
 """
 
 import json
