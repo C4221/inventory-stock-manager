@@ -70,7 +70,7 @@ sample_data.json      10 sample products in 4 categories, one out of stock
 test_inventory.py     unit tests
 tests.md              manual test table (12 tests, 4 per student)
 docs/design.md        pseudocode and flowcharts, one per student
-AI_USE.md             how each of us used AI tools
+AI_USE.md             who worked on what
 ```
 
 ## Classes and functions
