@@ -12,8 +12,9 @@ only, nothing to install.
 
 | Name | Role |
 |---|---|
-| Karim Abou Issa | Repository owner, `Product` class, Sell an order, menu, input checks, Save and Load |
-| Mohamad Khanafer | Add product, Edit product, Find product, Summary report |
+| Karim Abou Issa | Repository owner, `Product` fields and stock value, saved-record conversion, input readers, test plan |
+| Mohamad Khanafer | Add product, Edit product, Find product, Summary report, minimum stock level, restock list |
+| Ali Mohamad Dirani | `Product.sell`, sell a whole order, `top_sellers`, Save and Load, the menu loop, `read_float` |
 
 ## How to run
 
@@ -71,7 +72,7 @@ exact input to type and the result we expect.
 inventory.py          the whole program (classes, file functions, menu)
 sample_data.json      10 sample products in 4 categories, one out of stock
 test_inventory.py     unit tests
-tests.md              manual test table (12 tests, 6 per student)
+tests.md              manual test record (12 tests across the three of us)
 docs/design.md        pseudocode and flowcharts, one per student
 AI_USE.md             AI use, and who did what
 ```
@@ -81,23 +82,24 @@ AI_USE.md             AI use, and who did what
 | Name | Owner | What it does |
 |---|---|---|
 | `Product.__init__` | Karim | Stores id, name, category, price, quantity, minimum level and units sold |
-| `Product.sell(qty)` | Karim | Checks the quantity and the stock, reduces stock and counts the sale |
+| `Product.sell(qty)` | Ali | Checks the quantity and the stock, reduces stock and counts the sale |
 | `Product.stock_value()` | Karim | `price * quantity` |
 | `Product.is_low()` / `units_needed()` | Mohamad | Below its own minimum, and how many units are missing |
-| `Product.to_dict()` / `from_dict()` | Shared (Karim) | Convert to and from a saved record, with checks on the values |
-| `read_int`, `read_float`, `read_text` | Karim | Read input without crashing on bad values |
-| `main()` | Karim | Menu loop |
-| `Inventory.sell_order(lines)` | Karim | Checks every line, then sells the whole order or nothing at all |
-| `Inventory.top_sellers()` | Karim | Every product tied for the highest number of units sold |
-| `save_data`, `load_data` | Karim | JSON save and load, safe on missing or corrupt files |
-| `handle_save`, `handle_load` | Karim | Menu options 6 and 7 |
+| `Product.to_dict()` / `from_dict()` | Karim | Convert to and from a saved record, with checks on the values |
+| `read_int`, `read_text` | Karim | Read input without crashing on bad values |
+| `read_float` (refuses nan and inf) | Ali | The same, but numbers that are not normal |
+| `main()` | Ali | Menu loop |
+| `Inventory.sell_order(lines)` | Ali | Checks every line, then sells the whole order or nothing at all |
+| `Inventory.top_sellers()` | Ali | Every product tied for the highest number of units sold |
+| `save_data`, `load_data` | Ali | JSON save and load, safe on missing or corrupt files |
+| `handle_save`, `handle_load` | Ali | Menu options 6 and 7 |
 | `Inventory.add_product` | Mohamad | Adds a product unless the ID already exists |
 | `Inventory.edit_product` | Mohamad | Changes only the fields it is given |
 | `Inventory.restock_list` | Mohamad | Everything below its own minimum, with the units needed |
 | `Inventory.find_by_name` | Mohamad | Case-insensitive search on part of the name |
 | `Inventory.total_value` / `value_by_category` | Mohamad | Stock value, overall and per category |
 | `handle_add`, `handle_edit`, `handle_find`, `handle_report` | Mohamad | Menu options 1, 2, 4 and 5 |
-| `Inventory.find_by_id`, `product_line`, `print_products` | Shared | Small helpers used by both of us |
+| `Inventory.find_by_id`, `product_line`, `print_products` | Karim | Small helpers used across the program |
 
 ## How we worked
 

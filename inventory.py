@@ -2,8 +2,9 @@
 Inventory and Stock Manager
 CSC/BIF243 Python Project - Fall 2026
 
-Karim Abou Issa    - Product class, Sell an order, menu loop, input checks, Save and Load
-Mohamad Khanafer   - Add product, Edit product, Find product, Summary report
+Karim Abou Issa    - Product fields and stock value, saved-record conversion, input readers
+Mohamad Khanafer   - Add product, Edit product, Find product, Summary report, restock list
+Ali Mohamad Dirani - Product.sell, sell a whole order, top sellers, Save and Load, menu loop
 
 Run it with:  python inventory.py
 """

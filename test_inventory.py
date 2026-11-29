@@ -22,7 +22,7 @@ from inventory import (
 )
 
 
-# Owner: Karim Abou Issa
+# Owner: Ali Mohamad Dirani  (issue #2)
 class TestProduct(unittest.TestCase):
 
     def setUp(self):
@@ -91,7 +91,7 @@ class TestProduct(unittest.TestCase):
             pens.sell(1)
 
 
-# Owner: Karim Abou Issa
+# Owner: Ali Mohamad Dirani  (issue #2)
 class TestSellMenu(unittest.TestCase):
     """Runs the real menu action with typed answers replaced by a list."""
 
@@ -144,7 +144,7 @@ class TestSellMenu(unittest.TestCase):
         self.assertIn("empty", output)
 
 
-# Owner: Karim Abou Issa  (issues #21 and #22)
+# Owner: Ali Mohamad Dirani  (issues #21 and #22)
 class TestOrderSales(unittest.TestCase):
 
     def setUp(self):
@@ -203,7 +203,7 @@ class TestOrderSales(unittest.TestCase):
         self.assertEqual(copy.units_sold, 3)
 
 
-# Owner: Karim Abou Issa
+# Owner: Karim Abou Issa (read_int, read_text) and Ali Mohamad Dirani (read_float)
 class TestInputHelpers(unittest.TestCase):
 
     @patch("builtins.input", return_value=" 7 ")
@@ -232,6 +232,7 @@ class TestInputHelpers(unittest.TestCase):
 
 
 # Shared
+# Owner: Karim Abou Issa
 class TestInventoryBasics(unittest.TestCase):
 
     def test_new_inventory_is_empty(self):
@@ -403,7 +404,7 @@ class TestReportMenu(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 
-# Owner: Karim Abou Issa  (issue #5)
+# Owner: Ali Mohamad Dirani  (issue #5)
 class TestSaveAndLoad(unittest.TestCase):
     """Each test writes into its own temporary file."""
 

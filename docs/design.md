@@ -6,7 +6,7 @@ and not screenshots.
 
 ---
 
-## Karim Abou Issa - `Product.sell(qty)`
+## Ali Mohamad Dirani - `Product.sell(qty)`
 
 Called by menu option 2 after the product has been found by its ID.
 
@@ -45,6 +45,48 @@ flowchart TD
 ```
 
 ---
+
+## Karim Abou Issa - `Product.from_dict(data)`
+
+Called by `load_data` for every record in the saved file, so it has to cope with
+a file that was edited by hand.
+
+### Pseudocode
+
+```
+FUNCTION from_dict(data)
+    SET pid    <- data["id"], trimmed          WHEN key missing: KeyError
+    SET name   <- data["name"], trimmed
+    SET price  <- float(data["price"])
+    SET quantity <- int(data["quantity"])
+    SET min_stock  <- data.get("min_stock", 0)
+    SET units_sold <- data.get("units_sold", 0)
+
+    IF pid IS empty OR name IS empty THEN
+        RAISE ValueError "a product is missing its ID or name"
+    END IF
+    IF price < 0 OR quantity < 0 OR min_stock < 0 OR units_sold < 0 THEN
+        RAISE ValueError "product ... has a negative value"
+    END IF
+    RETURN a new Product built from those values
+END FUNCTION
+```
+
+The required keys come from the file, so a damaged record raises instead of
+loading something half-built; the two optional keys default to 0.
+
+### Flowchart
+
+```mermaid
+flowchart TD
+    A([Start: from_dict data]) --> B[Read id and name, trim them]
+    B --> C[Read price, quantity; min_stock and units_sold default to 0]
+    C --> D{id or name empty?}
+    D -- Yes --> E([Raise ValueError - damaged record])
+    D -- No --> F{any negative?}
+    F -- Yes --> E
+    F -- No --> G([Return a new Product])
+```
 
 ## Mohamad Khanafer - `Inventory.add_product(product)`
 
