@@ -3,8 +3,8 @@ Inventory and Stock Manager
 CSC/BIF243 Python Project - Fall 2026
 
 Team:
-    Karim Abou Issa    - Product class, Sell stock, menu loop, input checks, Save and Load
-    Mohamad Khanafer   - Add product, Find product, Summary report
+    Karim Abou Issa    - Product class, Sell an order, menu loop, input checks, Save and Load
+    Mohamad Khanafer   - Add product, Edit product, Find product, Summary report
 
 Run with:  python inventory.py
 """
@@ -21,13 +21,14 @@ DATA_FILE = "sample_data.json"
 
 # Owner: Karim Abou Issa
 class Product:
-    def __init__(self, pid, name, category, price, quantity, min_stock=0):
+    def __init__(self, pid, name, category, price, quantity, min_stock=0, units_sold=0):
         self.id = pid
         self.name = name
         self.category = category
         self.price = price
         self.quantity = quantity
         self.min_stock = min_stock
+        self.units_sold = units_sold
 
     # Owner: Mohamad Khanafer  (issue #19)
     def is_low(self):
@@ -52,6 +53,7 @@ class Product:
             raise ValueError(f"only {self.quantity} in stock")
 
         self.quantity = self.quantity - qty
+        self.units_sold = self.units_sold + qty
         return self.price * qty
 
     # Owner: Karim Abou Issa
@@ -68,6 +70,7 @@ class Product:
             "price": self.price,
             "quantity": self.quantity,
             "min_stock": self.min_stock,
+            "units_sold": self.units_sold,
         }
 
     # Shared (written by Karim, used by load_data)
@@ -84,13 +87,14 @@ class Product:
         price = float(data["price"])
         quantity = int(data["quantity"])
         min_stock = int(data.get("min_stock", 0))
+        units_sold = int(data.get("units_sold", 0))
 
         if pid == "" or name == "":
             raise ValueError("a product is missing its ID or name")
-        if price < 0 or quantity < 0 or min_stock < 0:
-            raise ValueError("product " + pid + " has a negative price, quantity or minimum")
+        if price < 0 or quantity < 0 or min_stock < 0 or units_sold < 0:
+            raise ValueError("product " + pid + " has a negative price, quantity, minimum or sales")
 
-        return cls(pid, name, category, price, quantity, min_stock)
+        return cls(pid, name, category, price, quantity, min_stock, units_sold)
 
 
 # ---------------------------------------------------------------------------
@@ -168,6 +172,48 @@ class Inventory:
         low = [product for product in self.products.values() if product.is_low()]
         return [(product, product.units_needed())
                 for product in sorted(low, key=lambda product: product.id)]
+
+    # Owner: Karim Abou Issa  (issue #21)
+    def sell_order(self, lines):
+        """Sell several (id, quantity) lines as one order.
+
+        Every line is checked before anything is taken off the shelf, so a
+        rejected order leaves the whole inventory alone. Repeated lines for
+        the same product are added up first. Returns (True, total) on
+        success, or (False, message) when a line is impossible.
+        """
+        wanted, order = {}, []
+        for pid, qty in lines:
+            product = self.find_by_id(pid)
+            if product is None:
+                return False, f"no product with ID '{pid}'"
+            if qty <= 0:
+                return False, f"{product.name}: quantity must be more than 0"
+            if pid not in wanted:
+                order.append(pid)
+                wanted[pid] = 0
+            wanted[pid] += qty
+
+        for pid in order:
+            product = self.products[pid]
+            if wanted[pid] > product.quantity:
+                return False, f"{product.name}: only {product.quantity} in stock"
+
+        total = 0.0
+        for pid in order:
+            total += self.products[pid].sell(wanted[pid])
+        return True, total
+
+    # Owner: Karim Abou Issa  (issue #22)
+    def top_sellers(self):
+        """Every product tied for the highest number of units sold."""
+        if not self.products:
+            return []
+        best = max(product.units_sold for product in self.products.values())
+        if best == 0:
+            return []
+        tied = [product for product in self.products.values() if product.units_sold == best]
+        return sorted(tied, key=lambda product: product.id)
 
 
 # ---------------------------------------------------------------------------
@@ -354,27 +400,40 @@ def handle_edit(inventory):
     print(f"Updated {name} ({pid}).")
 
 
-# Owner: Karim Abou Issa  (issue #2)
+# Owner: Karim Abou Issa  (issue #21)
 def handle_sell(inventory):
-    pid = read_text("Product ID: ")
-    product = inventory.find_by_id(pid)
-    if product is None:
-        print(f"No product with ID '{pid}'.")
+    """Menu option 3. Reads order lines until the ID is left blank."""
+    print("Type a product ID and a quantity. Leave the ID blank to finish the order.")
+
+    lines = []
+    while True:
+        pid = read_text("Product ID: ")
+        if pid == "":
+            break
+        product = inventory.find_by_id(pid)
+        if product is None:
+            print(f"No product with ID '{pid}'.")
+            continue
+        qty = read_int(f"Quantity (in stock: {product.quantity}): ")
+        if qty is None:
+            print("Quantity must be a whole number.")
+            continue
+        lines.append((pid, qty))
+
+    if not lines:
+        print("The order was empty.")
         return
 
-    qty = read_int(f"Quantity to sell (in stock: {product.quantity}): ")
-    if qty is None:
-        print("Quantity must be a whole number.")
-        return
+    print("\nOrder")
+    for pid, qty in lines:
+        print(f"  {qty} x {inventory.find_by_id(pid).name} ({pid})")
 
-    try:
-        sale_value = product.sell(qty)
-    except ValueError as error:
-        print("Sale rejected:", error)
+    accepted, result = inventory.sell_order(lines)
+    if not accepted:
+        print("Order rejected:", result)
+        print("No stock was changed.")
         return
-
-    print(f"Sold {qty} x {product.name} for ${sale_value:.2f}. "
-          f"{product.quantity} left in stock.")
+    print(f"Order accepted. Total: ${result:.2f}")
 
 
 # Owner: Mohamad Khanafer  (issue #3)
@@ -411,6 +470,19 @@ def handle_report(inventory):
     for product, needed in restock:
         print(f"  {product_line(product)}  -> need {needed} more")
 
+    sold = [(product, product.units_sold)
+            for product in sorted(inventory.products.values(), key=lambda p: p.id)
+            if product.units_sold > 0]
+    print(f"\nProducts with sales: {len(sold)}")
+    for product, count in sold:
+        print(f"  {product.id:<6} {product.name:<24} {count:>4} sold")
+
+    top = inventory.top_sellers()
+    if top:
+        print(f"\nTop sellers ({top[0].units_sold} sold): " + ", ".join(p.id for p in top))
+    else:
+        print("\nTop sellers: nothing sold yet")
+
 
 # Owner: Karim Abou Issa  (issue #5)
 def handle_save(inventory):
@@ -441,7 +513,7 @@ MENU = """
 ==== INVENTORY MANAGER ====
 1. Add product
 2. Edit product
-3. Sell stock
+3. Sell an order
 4. Find product
 5. Summary report
 6. Save

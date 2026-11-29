@@ -105,23 +105,100 @@ class TestSellMenu(unittest.TestCase):
         return " ".join(str(call.args) for call in fake_print.call_args_list)
 
     def test_menu_sell_valid(self):
-        output = self.run_sell(["P010", "2"])
+        output = self.run_sell(["P010", "2", ""])
         self.assertIn("$178.00", output)
         self.assertEqual(self.inventory.products["P010"].quantity, 0)
 
     def test_menu_sell_unknown_id(self):
-        output = self.run_sell(["P999"])
+        output = self.run_sell(["P999", ""])
         self.assertIn("No product", output)
 
     def test_menu_sell_text_quantity(self):
-        output = self.run_sell(["P010", "two"])
+        output = self.run_sell(["P010", "two", ""])
         self.assertIn("whole number", output)
         self.assertEqual(self.inventory.products["P010"].quantity, 2)
 
     def test_menu_sell_too_many(self):
-        output = self.run_sell(["P010", "3"])
+        output = self.run_sell(["P010", "3", ""])
         self.assertIn("only 2 in stock", output)
         self.assertEqual(self.inventory.products["P010"].quantity, 2)
+
+    def test_menu_sell_an_order_of_two_lines(self):
+        self.inventory.add_product(Product("P001", "Cable", "Electronics", 4.5, 10))
+        output = self.run_sell(["P001", "2", "P010", "1", ""])
+        self.assertIn("Order accepted", output)
+        self.assertEqual(self.inventory.products["P001"].quantity, 8)
+        self.assertEqual(self.inventory.products["P010"].quantity, 1)
+
+    def test_menu_sell_rejects_the_whole_order(self):
+        self.inventory.add_product(Product("P001", "Cable", "Electronics", 4.5, 10))
+        output = self.run_sell(["P001", "2", "P010", "99", ""])
+        self.assertIn("Order rejected", output)
+        self.assertEqual(self.inventory.products["P001"].quantity, 10)
+        self.assertEqual(self.inventory.products["P010"].quantity, 2)
+
+    def test_menu_sell_empty_order(self):
+        output = self.run_sell([""])
+        self.assertIn("empty", output)
+
+
+# Owner: Karim Abou Issa  (issues #21 and #22)
+class TestOrderSales(unittest.TestCase):
+
+    def setUp(self):
+        self.inventory = Inventory()
+        self.inventory.add_product(Product("P001", "USB-C Cable", "Electronics", 4.5, 40))
+        self.inventory.add_product(Product("P002", "Wireless Mouse", "Electronics", 12.99, 15))
+
+    def test_sell_order_totals_the_lines(self):
+        accepted, total = self.inventory.sell_order([("P001", 5), ("P002", 2)])
+        self.assertTrue(accepted)
+        self.assertAlmostEqual(total, 22.5 + 25.98)
+        self.assertEqual(self.inventory.find_by_id("P001").quantity, 35)
+
+    def test_sell_order_changes_nothing_when_a_later_line_fails(self):
+        accepted, message = self.inventory.sell_order([("P001", 5), ("P002", 99)])
+        self.assertFalse(accepted)
+        self.assertIn("only 15 in stock", message)
+        self.assertEqual(self.inventory.find_by_id("P001").quantity, 40)
+        self.assertEqual(self.inventory.find_by_id("P002").quantity, 15)
+
+    def test_sell_order_adds_up_repeated_lines(self):
+        accepted, _ = self.inventory.sell_order([("P001", 5), ("P001", 5)])
+        self.assertTrue(accepted)
+        self.assertEqual(self.inventory.find_by_id("P001").quantity, 30)
+
+    def test_sell_order_rejects_repeated_lines_over_stock(self):
+        accepted, _ = self.inventory.sell_order([("P002", 10), ("P002", 10)])
+        self.assertFalse(accepted)
+        self.assertEqual(self.inventory.find_by_id("P002").quantity, 15)
+
+    def test_sell_order_unknown_id(self):
+        accepted, message = self.inventory.sell_order([("P999", 1)])
+        self.assertFalse(accepted)
+        self.assertIn("no product", message)
+
+    def test_sell_order_rejects_a_zero_line(self):
+        accepted, _ = self.inventory.sell_order([("P001", 0)])
+        self.assertFalse(accepted)
+
+    def test_units_sold_counts_up(self):
+        self.inventory.sell_order([("P001", 5)])
+        self.assertEqual(self.inventory.find_by_id("P001").units_sold, 5)
+
+    def test_top_sellers_lists_every_tie(self):
+        self.inventory.sell_order([("P001", 5), ("P002", 5)])
+        self.assertEqual([p.id for p in self.inventory.top_sellers()], ["P001", "P002"])
+        self.inventory.sell_order([("P002", 1)])
+        self.assertEqual([p.id for p in self.inventory.top_sellers()], ["P002"])
+
+    def test_top_sellers_empty_when_nothing_has_sold(self):
+        self.assertEqual(self.inventory.top_sellers(), [])
+
+    def test_units_sold_survives_a_save_and_load(self):
+        self.inventory.sell_order([("P001", 3)])
+        copy = Product.from_dict(self.inventory.find_by_id("P001").to_dict())
+        self.assertEqual(copy.units_sold, 3)
 
 
 # Owner: Karim Abou Issa
@@ -292,6 +369,13 @@ class TestReportMenu(unittest.TestCase):
     def test_report_with_no_products(self):
         output = self.run_report(Inventory())
         self.assertIn("$0.00", output)
+
+    def test_report_shows_top_sellers(self):
+        inventory = Inventory()
+        inventory.add_product(Product("P001", "Cable", "Electronics", 4.5, 10))
+        inventory.sell_order([("P001", 2)])
+        output = self.run_report(inventory)
+        self.assertIn("Top sellers (2 sold): P001", output)
 
     def test_report_totals_the_sample_data(self):
         inventory = Inventory()
