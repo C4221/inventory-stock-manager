@@ -111,13 +111,11 @@ AI_USE.md             AI use, and who did what
 
 ## Known issues
 
-Two things we know about and did not fix:
-
-- The edit screen takes `inf` as a price, the add screen does not, because
-  `read_float` rejects it and `read_float_or_keep` does not. It only shows up
-  if somebody actually types `inf`.
 - `Inventory.remove_product` works and has a test, but no menu option calls it
   yet.
+
+The edit screen used to accept `inf` as a price while the add screen rejected
+it. Both readers check for it now, and the edit path has a test.
 
 ## Final version
 
